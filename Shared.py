@@ -985,11 +985,17 @@ def generate_enemy(level, position, ai='searchAndDestroy', name='pig', weapon="S
 
 def fetch_level(level_number, party=None):
     import sys
-    cls = 'ActOneLevels' if level_number < 6 else 'ActTwoLevels'
     name = 'Lvl%d' % level_number
+    builder = '_build_level%d' % level_number
     checkClearMem("Loading Level Module")
     mod = __import__(name)
-    level = getattr(getattr(mod, cls), '_build_level%d' % level_number)()
+    build = None
+    for attr in dir(mod):
+        obj = getattr(mod, attr)
+        if hasattr(obj, builder):
+            build = getattr(obj, builder)
+            break
+    level = build()
     level.intro = list(mod.LevelDialogs().build(party or []).get("intro", ()))
     del mod
     sys.modules.pop(name, None)
