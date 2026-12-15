@@ -723,7 +723,7 @@ class ActOneLevels:
 			return False
 
 		npc = get_npc()
-		xl = generate_enemy(9, Position(4, 2), ai='stand', name='xl', weapon='Axe', classType='warrior', deathDialog=[["Well good|luck!", 'xl']])
+		xl = generate_enemy(9, Position(4, 2), name='xl', weapon='Axe', classType='warrior', deathDialog=[["Well good|luck!", 'xl']])
 
 		level = Level(
 			map=get_map(8),
@@ -812,7 +812,7 @@ class ActOneLevels:
 				return True
 			return False
 
-		zero = generate_enemy(9, Position(16, 0), name='zero', weapon='LghtngTm', classType='wizard', ai='stand', deathDialog=[["I guess|this is|the end|of my|journey", 'zero']])
+		zero = generate_enemy(9, Position(16, 0), name='zero', weapon='LghtngTm', classType='wizard', deathDialog=[["I guess|this is|the end|of my|journey", 'zero']])
 		level = Level(
 			map=get_map(9),
 			enemies=[

@@ -216,11 +216,12 @@ def battle(attacker: Cat, defender: Cat):
 	attackerExp = 0
 	defenderExp = 0
 
-	expMultiplier = defender.level / attacker.level if defender.enemy else attacker.level / defender.level
+	defenderMultiplier = attacker.level / defender.level
+	attackerMultiplier = defender.level / attacker.level
 
 	attackerExp += strike(attacker, defender)
 	if defender.hp <= 0:
-		attacker.add_exp(int(defender.stats.max_hp * expMultiplier), addDialog)
+		attacker.add_exp(int(defender.stats.max_hp * attackerMultiplier), addDialog)
 		return
 
 	defender_weapon = defender.get_weapon()
@@ -230,20 +231,20 @@ def battle(attacker: Cat, defender: Cat):
 	if dx + dy in defender_ranges:
 		defenderExp += strike(defender, attacker)
 		if attacker.hp <= 0:
-			defender.add_exp(int(attacker.stats.max_hp * expMultiplier), addDialog)
+			defender.add_exp(int(attacker.stats.max_hp * defenderMultiplier), addDialog)
 			return
 
 	if attacker.stats.speed > defender.stats.speed * int(1.5):
 		attackerExp += strike(attacker, defender, is_counter=True)
 	if defender.hp <= 0:
-		attacker.add_exp(int(defender.stats.max_hp * expMultiplier), addDialog)
+		attacker.add_exp(int(defender.stats.max_hp * attackerMultiplier), addDialog)
 		return
 
 	if dx + dy in defender_ranges:
 		if defender.stats.speed > attacker.stats.speed * int(1.5):
 			attackerExp += strike(defender, attacker, is_counter=True)
 		if attacker.hp <= 0:
-			defender.add_exp(int(attacker.stats.max_hp * expMultiplier), addDialog)
+			defender.add_exp(int(attacker.stats.max_hp * defenderMultiplier), addDialog)
 			return
 
 	defender.add_exp(defenderExp, addDialog)
@@ -261,7 +262,7 @@ def record_attack(attacker: Cat, defender: Cat, is_counter: bool = False) -> int
 
 	tileEvationBonus = tileEvation.get(gameState.level.map[defender.position.y][defender.position.x], 0)
 
-	defenderDodge = defender.stats.defense + defender.stats.speed + defender.stats.luck
+	defenderDodge = defender.stats.defense + defender.stats.speed + defender.stats.luck + -1 if is_counter else 0
 	attackerAttackPower = attacker.stats.speed + attacker.stats.luck + attacker.stats.attack
 	attackDodge = randInt < (defenderDodge - attackerAttackPower) * 3 and attacker.summon != 'orb'
 	randInt = random.randint(1, 100)
@@ -319,7 +320,7 @@ def record_attack(attacker: Cat, defender: Cat, is_counter: bool = False) -> int
 				gameState.add_dialog(line)
 	expMultiplier = defender.level / attacker.level
 
-	return max(int(damage * expMultiplier + 0.49), 1)
+	return max(int(damage * expMultiplier), 1)
 
 def calculate_damage(attacker: Cat, defender: Cat):
 	global gameState
