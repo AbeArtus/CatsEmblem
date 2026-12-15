@@ -607,8 +607,8 @@ class ActOneLevels:
 				['*', 'exel', lambda: build_dialogs(
 					[
 						["Do you|think a|statue of|me would|look good|in gold|or silver|realize you|will be|the one|to mine it|You see,|filth is|inevitable|you will|not stop|the will|of mono", 'exel'],
-						["How dare|you jest|you will|not defile|this temple!|I've come|this far|you are|a mere|stepping|stone to|liberation", get_selected_cat().name] if get_selected_cat.name != 'cat' else ["*EeOw*|*meow*|(Id much|rather keep|the statues|we already|have.|Ohh,|and I WILL|kick]your ass)", get_selected_cat().name],
-						["A stepping|stone? You|better that|up little|cat", 'exel'] if get_selected_cat.name != 'cat' else ["What?|Am I|supposed to|understand|that?", 'exel'],
+						["How dare|you jest|you will|not defile|this temple!|I've come|this far|you are|a mere|stepping|stone to|liberation", get_selected_cat().name] if get_selected_cat().name != 'tac' else ["*EeOw*|*meow*|(Id much|rather keep|the statues|we already|have.|Ohh,|and I WILL|kick]your ass)", get_selected_cat().name],
+						["A stepping|stone? You|better that|up little|cat", 'exel'] if get_selected_cat().name != 'tac' else ["What?|Am I|supposed to|understand|that?", 'exel'],
 					],
 					left=[exel],
 					right=[get_selected_cat()],
