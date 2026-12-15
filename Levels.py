@@ -75,7 +75,7 @@ class ActOneLevels:
 				['*', bossId, lambda: build_dialogs(
 					[
 						["Ahh peuny|Cats...||Looking for|Your mayor?|hahaha|You really|are|clueless|I will|destroy you|||I have|no time|for cats", boss.name],
-						["I really|dislike you", get_selected_cat().name],
+						["I really|dislike you" if get_selected_cat().name != 'tac' else "*meow*(peuny...|I thought|I looked|good|in this)", get_selected_cat().name],
 						["Your disdain|will be|short lived|I will|crush you|and this|village|if you|dare oppose|assimilation|we WILL|wipe every|rebel", boss.name],
 					],
 					left=[boss],
@@ -101,7 +101,7 @@ class ActOneLevels:
 				generate_enemy(1, Position(5, 13), name='mut', ai='path', path=[Position(11, 13)]),
 				generate_enemy(2, Position(5, 14), name='mut', ai='path', path=[Position(12, 12)]),
 				generate_enemy(2, Position(1, 10), name='mut', ai='path', path=[Position(3, 2)]),
-				generate_enemy(3, Position(3, 13), name='mut'),
+				generate_enemy(3, Position(3, 13), name='mut', ai='omnipresence'),
 				generate_enemy(3, Position(4, 11), name='mut', weapon='Slngsht'),
 				guy
 			],
@@ -120,9 +120,8 @@ class ActOneLevels:
 					),
 					dialogs=lambda: build_dialogs(
 						[
-							["Thank you|forced to|give crops.|Some homes|completely|destroyed", npc.name],
-							["Take this|mystic potion", None, lambda: give_item(Position(2,1), itemDict['MystPot'])],
-							["Received|Mystic|Potion", None]
+							["Thank you,|forced to|give crops.|Some homes|completely|destroyed.|Take this", npc.name],
+							["Received|Mystic|Potion", None, lambda: give_item(Position(2,1), itemDict['MystPot'])]
 						],
 						left=[npc],
 						right=[Position(2, 1)]
@@ -154,9 +153,9 @@ class ActOneLevels:
 				['*', guy.id, lambda: build_dialogs(
 					[
 						["Why bother|with runts|like you", 'guy'],
-						["RUNTS!?|Would you|say that|to someone|whos taken|out your|patrol?", get_selected_cat().name],
+						["RUNTS!?|Would you|say that|to someone|whos taken|out your|patrol?" if get_selected_cat().name != 'tac' else "*meow*|(pissed))", get_selected_cat().name],
 						["They are|pawns to|me, and...|I know you|took doug|out|whats thats|supposed to|impress me?", 'guy'],
-						["Im not|doing this|for you", get_selected_cat().name],
+						["Im not|doing this|for you" if get_selected_cat().name != 'tac' else "*meow*|(we are|not on|your side|bucko)", get_selected_cat().name],
 					],
 					left=[guy],
 					right=[get_selected_cat()]
@@ -179,12 +178,12 @@ class ActOneLevels:
 			diff =  abs(selCat.position.x - mew.position.x) + abs(selCat.position.y - mew.position.y)
 			return abs(diff) <= 1
 
-		bar = generate_enemy(4, Position(13, 1), ai='stand', name='bar', classType='warrior', deathDialog=[["The filth|Will hear|of my|defeat|and I|Will be|avenged", 'bar']])
+		bar = generate_enemy(4, Position(13, 1), name='bar', classType='warrior', deathDialog=[["The filth|Will hear|of my|defeat|and I|Will be|avenged", 'bar']])
 		level = Level(
 			map=get_map(3),
 			enemies=[
 				generate_enemy(2, Position(3, 10), name='mut',ai='path', path=[Position(11, 9)]),
-				generate_enemy(2, Position(3, 9), name='mut'),
+				generate_enemy(2, Position(3, 9), name='mut', ai='omnipresence'),
 				generate_enemy(2, Position(5, 14), name='mut'),
 				generate_enemy(3, Position(9, 4), name='mut'),
 				generate_enemy(3, Position(14, 3), name='mut'),
@@ -218,7 +217,7 @@ class ActOneLevels:
 					),
 					postVisitDialog=lambda: build_dialogs(
 						[
-							["Don't die", "live", npc.name]
+							["Don't die", npc.name]
 						],
 						left=[npc],
 						right=[Position(13, 8)]
@@ -243,7 +242,7 @@ class ActOneLevels:
 			],
 			fightDialogs=[
 				['cat', 'bar', lambda: build_dialogs(
-					[["Cat huh|news travels|fast||I was|eager for|out meeting|please don't|disappoint", 'bar']],
+					[["Cat huh|news travels|fast|I was|eager for|our meeting|please don't|disappoint", 'bar']],
 					left=[bar],
 					right=[get_selected_cat()]
 				)],
@@ -293,7 +292,7 @@ class ActOneLevels:
 				generate_enemy(2, Position(0, 9), name='pig', ai='path', path=[Position(0, 2)]),
 				generate_enemy(3, Position(2, 9), name='snips', weapon='LongBow', classType='sniper'),
 				generate_enemy(3, Position(2, 11), name='pig'),
-				generate_enemy(4, Position(3, 10), name='pig'),
+				generate_enemy(4, Position(3, 10), name='pig', ai='path', path=[Position(0, 2)]),
 				bao,
 				himb,
 			],
@@ -351,8 +350,8 @@ class ActOneLevels:
 					visitCondition=visit_condition,
 					dialogs=lambda: build_dialogs(
 						[
-							["Thank you|ridding the|pigs|Take 50g|seems right", npc.name, lambda: modify_bank(50)],
-							["Received|50g", None]
+							["Thank you|ridding the|pigs|Take 40g|seems right", npc.name, lambda: modify_bank(40)],
+							["Received|40g", None]
 						],
 						left=[npc],
 						right=[Position(7, 13)]
@@ -375,8 +374,8 @@ class ActOneLevels:
 					dialogs=lambda: build_dialogs(
 						[
 							["Why are|you a cat|bao", cat.name],
-							["beyond me,|I'm just|a cat", bao.name, lambda: (level.enemies.remove(bao), setattr(bao, 'enemy', False), add_party_member(bao))],
-							["Will you|join us|bao", cat.name],
+							["beyond me,|I was|looking|for you|and bam", bao.name, lambda: (level.enemies.remove(bao), setattr(bao, 'enemy', False), add_party_member(bao))],
+							["well..|Will you|join us", cat.name],
 							["Bao has|joined|your party", None]
 						],
 						left=[cat],
@@ -390,7 +389,7 @@ class ActOneLevels:
 			fightDialogs=[
 				['*', 'himb', lambda: build_dialogs(
 					[
-						["Im feeling|real filthy|today|absolutly|gross actually|we can|fight|but its|gonna stain", 'himb'],
+						["Im feeling|real filthy|today|absolutly|gross|actually|we can|fight|but its|gonna stain", 'himb'],
 						["Did you|prepare that?" if get_selected_cat().name != 'tac' else "...|(disbeleif)", get_selected_cat().name],
 					],
 					left=[himb],
@@ -426,9 +425,9 @@ class ActOneLevels:
 		level = Level(
 			map=get_map(5),
 			enemies=[
-				generate_enemy(3, Position(1, 6), name='mut', weapon='Sword'),
-				generate_enemy(4, Position(5, 5), name='mut', weapon='Sword'),
-				generate_enemy(5, Position(5, 7), name='mut', weapon='Slngsht'),
+				generate_enemy(3, Position(1, 6), name='mut', weapon='Sword', ai='omnipresence'),
+				generate_enemy(4, Position(5, 5), name='mut', weapon='Sword', ai='omnipresence'),
+				generate_enemy(5, Position(5, 7), name='mut', weapon='Slngsht', ai='omnipresence'),
 				generate_enemy(4, Position(4, 6), name='mut', ai='path', path=[Position(8, 1)]),
 				generate_enemy(3, Position(4, 15), name='mut', ai='path', path=[Position(11, 15), Position(14, 2)]),
 				generate_enemy(5, Position(3, 15), name='mut', weapon='Bow', classType='sniper'),
@@ -443,7 +442,7 @@ class ActOneLevels:
 					position=Position(8, 0),
 					preVisitedDialogs=lambda: build_dialogs(
 						[
-							["I'll trade|any tuna|for 25g", npc.name],
+							["I'll trade|any tuna|for 20g", npc.name],
 							["I don't|smell any|on you..", npc.name]
 						],
 						left=[npc],
@@ -451,8 +450,8 @@ class ActOneLevels:
 					),
 					dialogs=lambda: build_dialogs(
 						[
-							["so....|trade tuna|for 25g,", npc.name],
-							["Deal?|A: yes|B: no", npc.name, lambda: (take_tuna(Position(8, 0)), modify_bank(25)) if houseCondition(Position(8, 0)) else None, True],
+							["so....|trade tuna|for 20g,", npc.name],
+							["Deal?|A: yes|B: no", npc.name, lambda: (take_tuna(Position(8, 0)), modify_bank(20)) if houseCondition(Position(8, 0)) else None, True],
 						],
 						left=[npc],
 						right=[Position(8, 0)]
@@ -622,15 +621,15 @@ class ActOneLevels:
 		from MapData import get_map
 		from Shared import get_npc, Position, generate_enemy, Shop, ShopItem, Level, House
 		npc = get_npc()
-		muke = generate_enemy(8, Position(9, 1), name='muke', weapon='LghtngTm', classType='wizard', ai='stand', deathDialog=[["I never|wanted this|save your|home while|you can|I've been|retaining|my whole|life|Im filled|with regret", 'muke']])
+		muke = generate_enemy(8, Position(9, 1), name='muke', weapon='LghtngTm', classType='wizard', deathDialog=[["I never|wanted this|save your|home while|you can|I've been|retaining|my whole|life|Im filled|with regret", 'muke']])
 		level = Level(
 			map=get_map(7),
 			enemies=[
-				generate_enemy(4, Position(9, 9), name='mut', weapon='Sword'),
-				generate_enemy(3, Position(10, 8), name='mut', weapon='Sword'),
+				generate_enemy(4, Position(9, 9), name='mut', weapon='Sword', ai='omnipresence'),
+				generate_enemy(3, Position(10, 8), name='mut', weapon='Sword', ai='omnipresence'),
 				generate_enemy(4, Position(3, 4), name='mut', ai='path', path=[Position(0, 8), Position(2, 11)]),
 				generate_enemy(5, Position(4, 4), name='mut', ai='path', path=[Position(1, 8), Position(3, 11)], weapon='Repeater', classType='sniper'),
-				generate_enemy(4, Position(6, 11), name='mut', weapon='Slngsht'),
+				generate_enemy(4, Position(6, 11), name='mut', weapon='Slngsht', ai='omnipresence'),
 				generate_enemy(5, Position(2, 2), name='mut', weapon='LongBow', classType='sniper'),
 				generate_enemy(6, Position(10, 2), name='mut', weapon='Spear', classType='warrior'),
 				generate_enemy(7, Position(8, 2), name='mut', weapon='LghtngTm', classType='wizard'),
@@ -694,7 +693,7 @@ class ActOneLevels:
 				['*', 'muke', lambda: build_dialogs(
 					[
 						["Listen|just make|this easy|I'm just|trying to|do my job", 'muke'],
-						["*meow* (This one doesn't seem so filthy)", 'tac'] if get_selected_cat() and get_selected_cat().name == 'tac' else ["I'm going|to make|this as|hard as|possible", get_selected_cat().name if get_selected_cat() else None]
+						["*meow*|(This one|doesn't|seem so|filthy)", 'tac'] if get_selected_cat() and get_selected_cat().name == 'tac' else ["I'm going|to make|this as|hard as|possible", get_selected_cat().name if get_selected_cat() else None]
 					],
 					left=[muke],
 					right=[get_selected_cat()],
@@ -817,9 +816,9 @@ class ActOneLevels:
 		level = Level(
 			map=get_map(9),
 			enemies=[
-				generate_enemy(4, Position(15, 16), name='mut', weapon='Sword', classType='warrior'),
-				generate_enemy(5, Position(16, 13), name='mut', weapon='Sword', classType='warrior'),
-				generate_enemy(4, Position(17, 13), name='mut', weapon='Sword', classType='warrior'),
+				generate_enemy(4, Position(15, 16), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
+				generate_enemy(5, Position(16, 13), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
+				generate_enemy(4, Position(17, 13), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
 				pursuer1,
 				pursuer2,
 				generate_enemy(7, Position(17, 9), name='mut', weapon='Slngsht', classType='sniper'),
@@ -934,9 +933,9 @@ class ActOneLevels:
 		level = Level(
 			map=get_map(10),
 			enemies=[
-				generate_enemy(5, Position(4, 16), name='mut', classType='warrior', weapon='Sword'),
-				generate_enemy(6, Position(20, 16), name='mut', classType='warrior', weapon='Sword'),
-				generate_enemy(5, Position(20, 12), name='mut', classType='warrior', weapon='Spear'),
+				generate_enemy(5, Position(4, 16), name='mut', classType='warrior', weapon='Sword', ai='omnipresence'),
+				generate_enemy(6, Position(20, 16), name='mut', classType='warrior', weapon='Sword', ai='omnipresence'),
+				generate_enemy(5, Position(20, 12), name='mut', classType='warrior', weapon='Spear', ai='omnipresence'),
 				generate_enemy(6, Position(4, 12), name='mut', classType='warrior', weapon='Mace'),
 				generate_enemy(7, Position(13, 11), name='mut', weapon='Repeater', classType='sniper'),
 				generate_enemy(8, Position(11, 11), name='mut', weapon='Slngsht', classType='sniper'),

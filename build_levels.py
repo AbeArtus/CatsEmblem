@@ -6,10 +6,14 @@ Also compiles the core modules to .mpy (delete their .py copies on the device so
 
 Usage: python3 build_levels.py   (mpy-cross must be on PATH)
 """
+import os
 import re
 import subprocess
 
 WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+OUTPUT_DIR = 'production'
+
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 def split_blocks(text, pattern):
@@ -25,8 +29,10 @@ def split_blocks(text, pattern):
 def compile_module(name, source):
     with open(name + '.py', 'w') as f:
         f.write(source)
-    subprocess.check_call(['mpy-cross', '-O3', '-X', 'no-source-lines', name + '.py'])
-    import os
+    subprocess.check_call([
+        'mpy-cross', '-O3', '-X', 'no-source-lines', '-o',
+        os.path.join(OUTPUT_DIR, name + '.mpy'), name + '.py'
+    ])
     os.remove(name + '.py')
 
 
@@ -57,5 +63,7 @@ build_levels('Levels.py', 'ActOneLevels', dialogs)
 
 CORE = ['Shared', 'GameState', 'Menus', 'Items', 'MapData', 'Callbacks']
 for name in CORE:
-    subprocess.check_call(['mpy-cross', '-O3', '-X', 'no-source-lines', name + '.py'])
-
+    subprocess.check_call([
+        'mpy-cross', '-O3', '-X', 'no-source-lines', '-o',
+        os.path.join(OUTPUT_DIR, name + '.mpy'), name + '.py'
+    ])
