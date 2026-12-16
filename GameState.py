@@ -154,6 +154,7 @@ class GameState:
             p.restore_state()
         self.level = level
         self.update_selector_position(level.startingPositions[0].x, level.startingPositions[0].y)
+        level.camera = level.viewport.copy()
         checkClearMem("Level Loaded")
         self.dialog = level.intro
         level.intro = []
@@ -269,7 +270,7 @@ class GameState:
                 continue
             for house in self.level.houses:
                 if not house.destroyed and house.position == unit.position:
-                    healed = min(5, unit.stats.max_hp - unit.hp)
+                    healed = min(2, unit.stats.max_hp - unit.hp)
                     unit.hp += healed
                     self.add_dialog(Dialog(
                         lines=[f"{unit.name} +{healed}hp"],
@@ -279,6 +280,9 @@ class GameState:
                     break
 
     def end_turn(self):
+        selected_cat = self.get_selected_cat()
+        if selected_cat:
+            selected_cat.set_exhausted(True)
         self.cancel_cat_select()
         if self.player_turn and self.summons and self.state != 'summon-turn' and len(self.level.enemies) > 0:
             for unit in self.summons:
@@ -310,7 +314,7 @@ class GameState:
                 timeout=1
             ))
         else:
-            self.heal_on_houses(self.level.enemies)
+            self.heal_on_houses(self.party)
             for unit in self.level.enemies:
                 unit.set_exhausted(False)
                 unit.set_moved(False)
@@ -430,7 +434,12 @@ class GameState:
         for fightlog in self.level.fightDialogs:
             if (fightlog[0] == selected_cat.id or fightlog[0] == selected_cat.name or fightlog[0] == '*') \
             and (fightlog[1] == selected_enemy.id or fightlog[1] == selected_enemy.name or fightlog[1] == '*'):
-                dialogs = fightlog[2]()
+                previous_selected_cat_id = self.selectedCatId
+                self.selectedCatId = selected_cat.id
+                try:
+                    dialogs = fightlog[2]()
+                finally:
+                    self.selectedCatId = previous_selected_cat_id
                 for dialog in dialogs:
                     self.add_dialog(dialog)
                 self.level.fightDialogs.remove(fightlog)

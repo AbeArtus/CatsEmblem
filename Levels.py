@@ -74,9 +74,9 @@ class ActOneLevels:
 			fightDialogs=[
 				['*', bossId, lambda: build_dialogs(
 					[
-						["Ahh peuny|Cats...||Looking for|Your mayor?|hahaha|You really|are|clueless|I will|destroy you|||I have|no time|for cats", boss.name],
-						["I really|dislike you" if get_selected_cat().name != 'tac' else "*meow*(peuny...|I thought|I looked|good|in this)", get_selected_cat().name],
-						["Your disdain|will be|short lived|I will|crush you|and this|village|if you|dare oppose|assimilation|we WILL|wipe every|rebel", boss.name],
+						["Ahh peuny|Cats...||Looking for|Your mayor?|hahaha|You really|are|clueless|I will|destroy you||I have|no time|for cats", boss.name],
+						["I really|dislike you" if get_selected_cat().name != 'tac' else "*meow*|(peuny...|I thought|I looked|good|in this)", get_selected_cat().name],
+						["Your disdain|will be|short lived|I will|crush you|and this..|village|if you|dare oppose|assimilation|we WILL|wipe every|rebel", boss.name],
 					],
 					left=[boss],
 					right=[get_selected_cat()]
@@ -153,7 +153,7 @@ class ActOneLevels:
 				['*', guy.id, lambda: build_dialogs(
 					[
 						["Why bother|with runts|like you", 'guy'],
-						["RUNTS!?|Would you|say that|to someone|whos taken|out your|patrol?" if get_selected_cat().name != 'tac' else "*meow*|(pissed))", get_selected_cat().name],
+						["RUNTS!?|Would you|say that|to someone|whos taken|out your|patrol?" if get_selected_cat().name != 'tac' else "*meow*|(*pissed)", get_selected_cat().name],
 						["They are|pawns to|me, and...|I know you|took doug|out|whats thats|supposed to|impress me?", 'guy'],
 						["Im not|doing this|for you" if get_selected_cat().name != 'tac' else "*meow*|(we are|not on|your side|bucko)", get_selected_cat().name],
 					],
@@ -178,15 +178,15 @@ class ActOneLevels:
 			diff =  abs(selCat.position.x - mew.position.x) + abs(selCat.position.y - mew.position.y)
 			return abs(diff) <= 1
 
-		bar = generate_enemy(4, Position(13, 1), name='bar', classType='warrior', deathDialog=[["The filth|Will hear|of my|defeat|and I|Will be|avenged", 'bar']])
+		bar = generate_enemy(5, Position(13, 1), name='bar', classType='warrior', deathDialog=[["The filth|Will hear|of my|defeat|and I|Will be|avenged", 'bar']])
 		level = Level(
 			map=get_map(3),
 			enemies=[
 				generate_enemy(2, Position(3, 10), name='mut',ai='path', path=[Position(11, 9)]),
 				generate_enemy(2, Position(3, 9), name='mut', ai='omnipresence'),
-				generate_enemy(2, Position(5, 14), name='mut'),
-				generate_enemy(3, Position(9, 4), name='mut'),
-				generate_enemy(3, Position(14, 3), name='mut'),
+				generate_enemy(3, Position(5, 14), name='mut'),
+				generate_enemy(4, Position(9, 4), name='mut'),
+				generate_enemy(4, Position(14, 3), name='mut'),
 				mew,
 				bar
 			],
@@ -233,7 +233,7 @@ class ActOneLevels:
 							["Mew has|joined|your party", None]
 						],
 						left=[mew],
-						right=[Position(13, 1)]
+						right=[get_selected_cat()]
 					),
 					nameOne='cat',
 					nameTwo='mew',
@@ -285,14 +285,14 @@ class ActOneLevels:
 			return level is not None and level.enemies == [] and can_give_item(Position(7,13))
 				
 
-		himb = generate_enemy(5, Position(2, 13), name='himb', weapon='Spear', classType='warrior', ai='stand', deathDialog=[["I really|was excited|to crush|you|my raise|would have|been|priceless", 'himb']])
+		himb = generate_enemy(6, Position(2, 13), name='himb', weapon='Spear', classType='warrior', ai='stand', deathDialog=[["I really|was excited|to crush|you|my raise|would have|been|priceless", 'himb']])
 		level = Level(
 			map=get_map(4),
 			enemies=[
-				generate_enemy(2, Position(0, 9), name='pig', ai='path', path=[Position(0, 2)]),
-				generate_enemy(3, Position(2, 9), name='snips', weapon='LongBow', classType='sniper'),
-				generate_enemy(3, Position(2, 11), name='pig'),
-				generate_enemy(4, Position(3, 10), name='pig', ai='path', path=[Position(0, 2)]),
+				generate_enemy(3, Position(0, 9), name='pig', ai='path', path=[Position(0, 2)]),
+				generate_enemy(4, Position(2, 9), name='snips', weapon='LongBow', classType='sniper'),
+				generate_enemy(4, Position(2, 11), name='pig'),
+				generate_enemy(5, Position(3, 10), name='pig', ai='path', path=[Position(0, 2)]),
 				bao,
 				himb,
 			],
@@ -421,15 +421,15 @@ class ActOneLevels:
 				if item.name == 'Tuna':
 					selCat.items.remove(item)
 					break
-		wlbr = generate_enemy(6, Position(0, 15), name='wlbr', weapon='LghtngTm', classType='wizard', ai='stand', deathDialog=[["Welp, just|know its|really hot|in the|south so|if I dont|finish you|the heat|will", 'wlbr']])
+		wlbr = generate_enemy(7, Position(0, 15), name='wlbr', weapon='LghtngTm', classType='wizard', ai='stand', deathDialog=[["Welp, just|know its|really hot|in the|south so|if I dont|finish you|the heat|will", 'wlbr']])
 		level = Level(
 			map=get_map(5),
 			enemies=[
-				generate_enemy(3, Position(1, 6), name='mut', weapon='Sword', ai='omnipresence'),
+				generate_enemy(4, Position(1, 6), name='mut', weapon='Sword', ai='omnipresence'),
 				generate_enemy(4, Position(5, 5), name='mut', weapon='Sword', ai='omnipresence'),
 				generate_enemy(5, Position(5, 7), name='mut', weapon='Slngsht', ai='omnipresence'),
-				generate_enemy(4, Position(4, 6), name='mut', ai='path', path=[Position(8, 1)]),
-				generate_enemy(3, Position(4, 15), name='mut', ai='path', path=[Position(11, 15), Position(14, 2)]),
+				generate_enemy(5, Position(4, 6), name='mut', ai='path', path=[Position(8, 1)]),
+				generate_enemy(4, Position(4, 15), name='mut', ai='path', path=[Position(11, 15), Position(14, 2)]),
 				generate_enemy(5, Position(3, 15), name='mut', weapon='Bow', classType='sniper'),
 				wlbr
 			],
@@ -556,14 +556,14 @@ class ActOneLevels:
 		level = Level(
 			map=get_map(6),
 			enemies=[
-				generate_enemy(3, Position(6, 8), name='mut', weapon='Sword'),
+				generate_enemy(4, Position(6, 8), name='mut', weapon='Sword'),
 				generate_enemy(4, Position(8, 7), name='mut', weapon='Sword'),
-				generate_enemy(3, Position(7, 13), name='mut', weapon='Sword'),
-				generate_enemy(4, Position(7, 3), name='mut', weapon='Sword'),
+				generate_enemy(4, Position(7, 13), name='mut', weapon='Sword'),
+				generate_enemy(6, Position(7, 3), name='mut', weapon='Sword'),
 				generate_enemy(5, Position(13, 13), name='mut', weapon='Sword', classType='warrior'),
 				generate_enemy(5, Position(11, 8), name='mut', weapon='LongBow', classType='sniper'),
 				generate_enemy(6, Position(15, 8), name='mut', weapon='Mace', classType='warrior'),
-				generate_enemy(5, Position(17, 8), name='mut', weapon='EarthTm', classType='wizard'),
+				generate_enemy(6, Position(17, 8), name='mut', weapon='EarthTm', classType='wizard'),
 				exel,
 				bub
 			],
@@ -626,12 +626,12 @@ class ActOneLevels:
 			map=get_map(7),
 			enemies=[
 				generate_enemy(4, Position(9, 9), name='mut', weapon='Sword', ai='omnipresence'),
-				generate_enemy(3, Position(10, 8), name='mut', weapon='Sword', ai='omnipresence'),
-				generate_enemy(4, Position(3, 4), name='mut', ai='path', path=[Position(0, 8), Position(2, 11)]),
-				generate_enemy(5, Position(4, 4), name='mut', ai='path', path=[Position(1, 8), Position(3, 11)], weapon='Repeater', classType='sniper'),
-				generate_enemy(4, Position(6, 11), name='mut', weapon='Slngsht', ai='omnipresence'),
+				generate_enemy(5, Position(10, 8), name='mut', weapon='Sword', ai='omnipresence'),
+				generate_enemy(5, Position(3, 4), name='mut', ai='path', path=[Position(0, 8), Position(2, 11)]),
+				generate_enemy(6, Position(4, 4), name='mut', ai='path', path=[Position(1, 8), Position(3, 11)], weapon='Repeater', classType='sniper'),
+				generate_enemy(5, Position(6, 11), name='mut', weapon='Slngsht', ai='omnipresence'),
 				generate_enemy(5, Position(2, 2), name='mut', weapon='LongBow', classType='sniper'),
-				generate_enemy(6, Position(10, 2), name='mut', weapon='Spear', classType='warrior'),
+				generate_enemy(7, Position(10, 2), name='mut', weapon='Spear', classType='warrior'),
 				generate_enemy(7, Position(8, 2), name='mut', weapon='LghtngTm', classType='wizard'),
 				muke
 			],
@@ -798,8 +798,8 @@ class ActOneLevels:
 		from MapData import get_map
 		npc = get_npc()
 
-		pursuer1 = generate_enemy(5, Position(17, 6), name='mut', ai='path', path=[Position(16, 3), Position(4, 4), Position(2, 11)], weapon='Sword')
-		pursuer2 = generate_enemy(6, Position(18, 6), name='mut', weapon='Repeater', classType='sniper', ai='path', path=[Position(16, 3), Position(4, 4), Position(2, 11)])
+		pursuer1 = generate_enemy(6, Position(17, 6), name='mut', ai='path', path=[Position(16, 3), Position(4, 4), Position(2, 11)], weapon='Sword')
+		pursuer2 = generate_enemy(7, Position(18, 6), name='mut', weapon='Repeater', classType='sniper', ai='path', path=[Position(16, 3), Position(4, 4), Position(2, 11)])
 
 		pursuerIds = [pursuer1.id, pursuer2.id]
 
@@ -812,13 +812,13 @@ class ActOneLevels:
 				return True
 			return False
 
-		zero = generate_enemy(9, Position(16, 0), name='zero', weapon='LghtngTm', classType='wizard', deathDialog=[["I guess|this is|the end|of my|journey", 'zero']])
+		zero = generate_enemy(10, Position(16, 0), name='zero', weapon='LghtngTm', classType='wizard', deathDialog=[["I guess|this is|the end|of my|journey", 'zero']])
 		level = Level(
 			map=get_map(9),
 			enemies=[
-				generate_enemy(4, Position(15, 16), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
-				generate_enemy(5, Position(16, 13), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
-				generate_enemy(4, Position(17, 13), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
+				generate_enemy(6, Position(15, 16), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
+				generate_enemy(6, Position(16, 13), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
+				generate_enemy(6, Position(17, 13), name='mut', weapon='Sword', classType='warrior', ai='omnipresence'),
 				pursuer1,
 				pursuer2,
 				generate_enemy(7, Position(17, 9), name='mut', weapon='Slngsht', classType='sniper'),
@@ -892,7 +892,7 @@ class ActOneLevels:
 			fightDialogs=[
 				['*', 'zero', lambda: build_dialogs(
 					[
-						["You are|strong to|make it|this far|and take|all of|my retainers|on your way|But this|Journey|will never|end well.|beat me|and face|your nightmare", 'zero'],
+						["You are|strong to|make it|this far|and take|all other|retainers|on your way|But this|Journey|will never|end well.|beat me|and face|your nightmare", 'zero'],
 						["I will|save this|land the|cost is|priceless" if get_selected_cat() and get_selected_cat().name != 'tac' else "*meow*|(Well I'm|not gonna|just leave?)", get_selected_cat().name if get_selected_cat() else None]
 					],
 					left=[zero],
@@ -929,18 +929,18 @@ class ActOneLevels:
 			positions=[Position(11, 9), Position(12, 9), Position(13, 9)]
 		)
 
-		mono = generate_enemy(11, Position(12, 4), name='mono', weapon='EarthTm', classType='wizard', ai='stand', deathDialog=[["Congrats|I was hoping|to|Consolidate|the wealth|on this|island|and dip out|but youve|shown that|going above|and beyond|is always|more powerful|*death*", 'mono']])
+		mono = generate_enemy(12, Position(12, 4), name='mono', weapon='EarthTm', classType='wizard', ai='stand', deathDialog=[["Congrats|I was hoping|to|Consolidate|the wealth|on this|island|and dip out|but youve|shown that|going above|and beyond|is always|more powerful|*death*", 'mono']])
 		level = Level(
 			map=get_map(10),
 			enemies=[
-				generate_enemy(5, Position(4, 16), name='mut', classType='warrior', weapon='Sword', ai='omnipresence'),
-				generate_enemy(6, Position(20, 16), name='mut', classType='warrior', weapon='Sword', ai='omnipresence'),
-				generate_enemy(5, Position(20, 12), name='mut', classType='warrior', weapon='Spear', ai='omnipresence'),
-				generate_enemy(6, Position(4, 12), name='mut', classType='warrior', weapon='Mace'),
-				generate_enemy(7, Position(13, 11), name='mut', weapon='Repeater', classType='sniper'),
+				generate_enemy(7, Position(4, 16), name='mut', classType='warrior', weapon='Sword', ai='omnipresence'),
+				generate_enemy(8, Position(20, 16), name='mut', classType='warrior', weapon='Sword', ai='omnipresence'),
+				generate_enemy(8, Position(20, 12), name='mut', classType='warrior', weapon='Spear', ai='omnipresence'),
+				generate_enemy(8, Position(4, 12), name='mut', classType='warrior', weapon='Mace'),
+				generate_enemy(9, Position(13, 11), name='mut', weapon='Repeater', classType='sniper'),
 				generate_enemy(8, Position(11, 11), name='mut', weapon='Slngsht', classType='sniper'),
-				generate_enemy(8, Position(5, 15), name='mut', weapon='Bow', classType='sniper'),
-				generate_enemy(9, Position(10, 6), name='mut', weapon='LghtngTm', classType='wizard'),
+				generate_enemy(9, Position(5, 15), name='mut', weapon='Bow', classType='sniper'),
+				generate_enemy(11, Position(10, 6), name='mut', weapon='LghtngTm', classType='wizard'),
 				generate_enemy(10, Position(12, 6), name='mut', weapon='LongBow', classType='sniper'),
 				generate_enemy(10, Position(14, 6), name='mut', weapon='Mace', classType='warrior'),
 				mono,

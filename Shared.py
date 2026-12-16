@@ -366,8 +366,7 @@ class Cat:
         if addDialog and not self.enemy:
             addDialog([f"{self.name} gained", f"{amount} exp!"], self)
 
-        for _ in range(levels_gained):
-            self.level_up(addDialog)
+        self.level_up(addDialog, levels_gained)
 
         return self
 
@@ -377,31 +376,34 @@ class Cat:
                 return None if item.is_tome() else item
         return None
 
-    def level_up(self, addDialog=None):
+    def level_up(self, addDialog=None, rounds=0):
+        if rounds <= 0:
+            return
         import random
-        self.level += 1
-        self.next_level_exp += 20
 
         RN = random.randint(1, 100)
-        CF = random.randint(30, 70)
         luck = getattr(self.stats, 'luck', 0)
+        for _ in range(rounds):
+            CF = (20 if RN < 50 else 40) + (RN % 20)
+            self.level += 1
+            self.next_level_exp += 20
 
-        if not self.enemy and addDialog:
-            addDialog([f"{self.name} level up", f"to {self.level}"], self)
-        for stat in ['attack', 'defense', 'max_hp', 'speed', 'luck', 'range']:
-            RN = (RN + CF) % 100
-            added = 0
-            if RN <= getattr(self.growthRates, stat):
-                setattr(self.stats, stat, getattr(self.stats, stat) + 1)
-                added += 1
-                if RN < luck and stat != 'range':
+            if not self.enemy and addDialog:
+                addDialog([f"{self.name} level up", f"to {self.level}"], self)
+            for stat in ['attack', 'defense', 'speed', 'max_hp', 'luck', 'range']:
+                RN = (RN + CF) % 97
+                added = 0
+                if RN <= getattr(self.growthRates, stat):
                     setattr(self.stats, stat, getattr(self.stats, stat) + 1)
                     added += 1
-            if added > 0 and stat == 'max_hp':
-                self.hp += added
-            if added > 0 and not self.enemy and addDialog:
-                currentValue = getattr(self.stats, stat)
-                addDialog([f"{stat} up",f"from {currentValue - added}", f"to {currentValue}!"], self)
+                    if RN < luck and stat != 'range':
+                        setattr(self.stats, stat, getattr(self.stats, stat) + 1)
+                        added += 1
+                if added > 0 and stat == 'max_hp':
+                    self.hp += added
+                if added > 0 and not self.enemy and addDialog:
+                    currentValue = getattr(self.stats, stat)
+                    addDialog([f"{stat} up",f"from {currentValue - added}", f"to {currentValue}!"], self)
     
     def can_move(self):
         return not self.exhausted and not self.moved
@@ -647,7 +649,7 @@ class Conversation:
 
 class Level:
     __slots__ = (
-        'map', 'enemies', 'viewport', 'selectorPosition', 'number', 'seizePosition',
+        'map', 'enemies', 'viewport', 'camera', 'selectorPosition', 'number', 'seizePosition',
         'startingPositions', 'shops', 'houses', 'conversations', 'buttons', 'blockades', 'overlayObjects', 'fightDialogs', 'intro'
     )
 
@@ -669,6 +671,7 @@ class Level:
         self.map = map
         self.enemies = enemies
         self.viewport = Position()
+        self.camera = Position()
         self.selectorPosition = Position()
         self.number = number
         self.seizePosition = seizePosition

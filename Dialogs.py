@@ -100,7 +100,7 @@ class LevelDialogs:
                     ["*meow*|(missing sea|legs aye?)", 'tac'] if has_tac else None,
                     ["Your weak|stomach|better not|prevent|our freedom", 'mew'] if has_mew else None,
                     ["After rough|waters|at sea|Cat enters|the fenline|temple|once sacred|now occupied|by exel|the filth|elder"],
-                    ["exel the|second|last of|the retainers|has bub,|my love|captive|I must|free him", 'bao'] if has_bao else None,
+                    ["exel the|one of|the retainers|has bub,|my love|captive|I must|free him", 'bao'] if has_bao else None,
                 ],
                 left=[cat for cat in party[:len(party)//2]],
                 right=[cat for cat in party[len(party)//2:]]
@@ -151,7 +151,7 @@ class LevelDialogs:
         return {
             "intro": build_dialogs(
                 [
-                    ["With all|retainers|of mono..|null|||Cat heads|towards|capital pass"],
+                    ["With one|retainer|of mono..|null|||Cat heads|towards|capital pass"],
                     ["*meow*|(I got|my TC pros|Im ready)", 'tac'] if has_tac else None,
                     ["I sense|a poweful|blade", 'mew'] if has_mew else None,
                     ["Just knock|me out and|wake me|up when|were there", 'bao'] if has_bao else None,

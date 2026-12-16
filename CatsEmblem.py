@@ -67,25 +67,6 @@ def note_to_freq(note_str: str) -> float:
 SCREEN_TILES_X = 9
 SCREEN_TILES_Y = 5
 
-_font_cache = {}
-
-def use_font(name, path, width, height, space):
-	cached = _font_cache.get(name)
-	if cached is None:
-		from os import stat
-		sz = stat(path)[6]
-		bmap = bytearray(sz)
-		with open(path, 'rb') as fh:
-			fh.readinto(bmap)
-		cached = (bmap, width, height, space, sz // width)
-		_font_cache[name] = cached
-	bmap, width, height, space, glyphcnt = cached
-	thumby.display.font_bmap = bmap
-	thumby.display.font_width = width
-	thumby.display.font_height = height
-	thumby.display.font_space = space
-	thumby.display.font_glyphcnt = glyphcnt
-
 # --- GAME STATE ---
 frame = 0
 activeEnemy = None
@@ -177,8 +158,8 @@ def get_render_tile_sprite(tile_type: int, map_x: int, map_y: int, screen_x: int
 			sprite = thumby.Sprite(size_x, size_y, sprite_data, 0, 0, -1, xFlip, yFlip)
 		tile_sprite_cache[key] = sprite
 
-	sprite.x = screen_x * 8
-	sprite.y = screen_y * 8
+	sprite.x = screen_x
+	sprite.y = screen_y
 	return sprite
 
 def draw_health_bar(hp: int, max_hp: int, offset: int, margin: int, middleOfScreen: int = 36):
@@ -423,6 +404,20 @@ def handle_movement():
 
 def render_map(level):
 	global gameState
+	camera = gameState.level.camera
+	cursor_x = gameState.level.selectorPosition.x * 8 - camera.x * 8 - 1
+	cursor_y = gameState.level.selectorPosition.y * 8 - camera.y * 8 - 1
+	visible_width = max(0, min(72, cursor_x + 10) - max(0, cursor_x))
+	visible_height = max(0, min(40, cursor_y + 10) - max(0, cursor_y))
+	mostly_offscreen = visible_width * visible_height < 50
+	camera_speed = 8 if mostly_offscreen or not gameState.player_turn else 4
+	step = camera_speed / 8
+	camera.x += max(-step, min(step, gameState.level.viewport.x - camera.x))
+	camera.y += max(-step, min(step, gameState.level.viewport.y - camera.y))
+	camera_x, camera_y = int(camera.x * 8), int(camera.y * 8)
+	camera_tile_x, camera_tile_y = camera_x // 8, camera_y // 8
+	camera_offset_x, camera_offset_y = camera_x % 8, camera_y % 8
+
 	selector_sprite = get_selector_sprite()
 	if frame % 4 == 0 or selector_sprite.getFrame() == 2:
 		selector_sprite.setFrame((selector_sprite.getFrame() + 1) % (selector_sprite.frameCount + 1))
@@ -434,10 +429,10 @@ def render_map(level):
 	if (mod8 == 0 or mod8 == 3) and gameState.selectedCatId is not None:
 		thumby.audio.play(note_to_freq("F#3"), 10)
 
-	for y in range(SCREEN_TILES_Y):
-		for x in range(SCREEN_TILES_X):
-			map_x = gameState.level.viewport.x + x
-			map_y = gameState.level.viewport.y + y
+	for y in range(SCREEN_TILES_Y + 1):
+		for x in range(SCREEN_TILES_X + 1):
+			map_x = camera_tile_x + x
+			map_y = camera_tile_y + y
 			if 0 <= map_x < len(level[0]) and 0 <= map_y < len(level):
 				tile_type = level[map_y][map_x]
 				if tile_type == 3:
@@ -446,52 +441,54 @@ def render_map(level):
 							if house.destroyed:
 								tile_type = 41
 							break
-				sprite = get_render_tile_sprite(tile_type, map_x, map_y, x, y)
+				sprite = get_render_tile_sprite(
+					tile_type, map_x, map_y,
+					x * 8 - camera_offset_x, y * 8 - camera_offset_y
+				)
 				if sprite is not None: 
 					if sprite.frameCount > 0:
 						sprite.setFrame((frame // 10) % sprite.frameCount)
 					thumby.display.drawSprite(sprite)
 
 	for button in gameState.level.buttons:
-		if gameState.level.viewport.x <= button.position.x < gameState.level.viewport.x + SCREEN_TILES_X and \
-		gameState.level.viewport.y <= button.position.y < gameState.level.viewport.y + SCREEN_TILES_Y:
-			x = button.position.x - gameState.level.viewport.x
-			y = button.position.y - gameState.level.viewport.y
-			buttonSprite = button_sprite(x * 8, y * 8)
-			if button.pressed:
-				buttonSprite.setFrame(1)
+		if camera_tile_x <= button.position.x <= camera_tile_x + SCREEN_TILES_X and \
+		camera_tile_y <= button.position.y <= camera_tile_y + SCREEN_TILES_Y:
+			x = button.position.x * 8 - camera_x
+			y = button.position.y * 8 - camera_y
+			buttonSprite = button_sprite(x, y)
+			buttonSprite.setFrame(1 if button.pressed else 0)
 			thumby.display.drawSprite(buttonSprite)
 
 	for blockade in gameState.level.blockades:
 		for pos in blockade.positions:
-			if gameState.level.viewport.x <= pos.x < gameState.level.viewport.x + SCREEN_TILES_X and \
-			gameState.level.viewport.y <= pos.y < gameState.level.viewport.y + SCREEN_TILES_Y:
+			if camera_tile_x <= pos.x <= camera_tile_x + SCREEN_TILES_X and \
+			camera_tile_y <= pos.y <= camera_tile_y + SCREEN_TILES_Y:
 				if not blockade.cleared:
 					map_x = pos.x
 					map_y = pos.y
-					x = map_x - gameState.level.viewport.x
-					y = map_y - gameState.level.viewport.y
+					x = map_x * 8 - camera_x
+					y = map_y * 8 - camera_y
 					blockSprite = get_render_tile_sprite(TILE_BLOCKADE, map_x, map_y, x, y)
 					thumby.display.drawSprite(blockSprite)
 
 	for overlayObject in gameState.level.overlayObjects:
 		for pos in overlayObject.boundPositions:
-			if gameState.level.viewport.x <= pos.x < gameState.level.viewport.x + SCREEN_TILES_X and \
-			gameState.level.viewport.y <= pos.y < gameState.level.viewport.y + SCREEN_TILES_Y:
-				x = overlayObject.position.x - gameState.level.viewport.x
-				y = overlayObject.position.y - gameState.level.viewport.y
+			if camera_tile_x <= pos.x <= camera_tile_x + SCREEN_TILES_X and \
+			camera_tile_y <= pos.y <= camera_tile_y + SCREEN_TILES_Y:
+				x = overlayObject.position.x * 8 - camera_x
+				y = overlayObject.position.y * 8 - camera_y
 				if overlayObject.objectName == "cat_head":
-					overlaySprite = cat_head(x * 8, y * 8)
+					overlaySprite = cat_head(x, y)
 					thumby.display.drawSprite(overlaySprite)
 					break
 
 	for unit in gameState.party + gameState.summons + gameState.level.enemies:
-		if (gameState.level.viewport.x <= unit.position.x < gameState.level.viewport.x + SCREEN_TILES_X and 
-			gameState.level.viewport.y <= unit.position.y < gameState.level.viewport.y + SCREEN_TILES_Y):
+		if (camera_tile_x <= unit.position.x <= camera_tile_x + SCREEN_TILES_X and
+			camera_tile_y <= unit.position.y <= camera_tile_y + SCREEN_TILES_Y):
 			isSelected = gameState.selectedCatId == unit.id
 			bumpSelected = -1 if frame % 8 < 2 and isSelected else 0
-			unit_screen_x = (unit.position.x - gameState.level.viewport.x) * 8
-			unit_screen_y = (unit.position.y - gameState.level.viewport.y) * 8 + bumpSelected
+			unit_screen_x = unit.position.x * 8 - camera_x
+			unit_screen_y = unit.position.y * 8 - camera_y + bumpSelected
 			unit.set_sprite_position(unit_screen_x, unit_screen_y)
 			thumby.display.drawSprite(unit.sprite)
 			classSprite = unit.getClassSprite(unit_screen_x, unit_screen_y)
@@ -502,8 +499,8 @@ def render_map(level):
 			   
 				text = f"{unit.name.upper()} {unit.hp}/{unit.stats.max_hp}"
 
-	selector_sprite.x = (gameState.level.selectorPosition.x - gameState.level.viewport.x) * 8 - 1
-	selector_sprite.y = (gameState.level.selectorPosition.y - gameState.level.viewport.y) * 8 - 1
+	selector_sprite.x = gameState.level.selectorPosition.x * 8 - camera_x - 1
+	selector_sprite.y = gameState.level.selectorPosition.y * 8 - camera_y - 1
 
 	if text is not None and currentFont == "3x5":
 		textLength = len(text) * 4 + 3
@@ -619,13 +616,12 @@ while True:
 		and not len(gameState.dialog) > 0 and not len(gameState.combat_log) > 0:
 			if currentFont == "5x7":
 				currentFont = "3x5"
-				use_font("3x5", "/lib/font3x5.bin", 3, 5, 1)
+				thumby.display.setFont("./lib/font3x5.bin", 3, 5, 1)
 			if frame % 2 == 0:
 				render_map(gameState.level.map)
-		else:
-			if currentFont == "3x5":
-				currentFont = "5x7"
-				use_font("5x7", "/lib/font5x7.bin", 5, 7, 1)
+		elif currentFont == "3x5":
+			currentFont = "5x7"
+			thumby.display.setFont("./lib/font5x7.bin", 5, 7, 1)
 
 		if gameState.level != None and not any(p.name == 'cat' for p in gameState.party):
 			gameState.state = 'gameOver'
@@ -938,7 +934,7 @@ while True:
 
 		elif gameState.state == 'enemy-turn' or gameState.state == 'summon-turn':
 			units = gameState.summons if gameState.state == 'summon-turn' else gameState.level.enemies
-			if frame % 10 == 1:
+			if frame % 10 == 1 and gameState.level.camera == gameState.level.viewport:
 				if activeEnemy:
 					closest_tile, target = get_attack_tile(activeEnemy)
 					if target is None and closest_tile is None:
