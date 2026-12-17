@@ -40,6 +40,19 @@ class GameState:
         self.menu = None
         self.lastPos = Position()
 
+    def clear_cache(self):
+        clear_cache()
+        clear_tile_cache()
+        self.cached_domain = None
+        self.summons = []
+        self.selectedCatId = None
+        self.combat_log = []
+        self.dialog = []
+        self.menu = None
+        self.lastPos = Position()
+        self.level = None
+        self.player_turn = True
+
     def save_game(self, level_number=None):
         saveData = get_save_data()
 
@@ -138,26 +151,19 @@ class GameState:
         )
 
     def load_level(self, level=None):
-        clear_cache()
-        clear_tile_cache()
-        self.level = None
-        self.summons = []
-        self.cached_domain = None
-        self.combat_log = []
-        self.dialog = []
-        self.menu = None
+        self.clear_cache()
         checkClearMem("Loading Level")
         if level is None:
             return
         for i, p in enumerate(self.party):
             p.set_position(level.startingPositions[i])
             p.restore_state()
-        self.level = level
-        self.update_selector_position(level.startingPositions[0].x, level.startingPositions[0].y)
         level.camera = level.viewport.copy()
-        checkClearMem("Level Loaded")
         self.dialog = level.intro
         level.intro = []
+        self.level = level
+        self.update_selector_position(level.startingPositions[0].x, level.startingPositions[0].y)
+        checkClearMem("Level Loaded")
 
     def set_state(self, new_state: str):
         if new_state == 'title':
@@ -211,10 +217,6 @@ class GameState:
             self.state = 'gameover'
             return
 
-        self.level = None
-        self.combat_log = []
-        self.dialog = []
-        clear_cache()
         checkClearMem("Before Fetch Next Level")
         if should_save:
             self.save_game(level_number=target)

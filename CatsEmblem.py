@@ -16,6 +16,20 @@ def render_loading_screen(message: str):
 thumby.display.setFPS(20)
 render_loading_screen("Loading")
 
+def use_font(font):
+	display = thumby.display
+	display.font_bmap, display.font_width, display.font_height, display.font_space, display.font_glyphcnt = font
+
+def load_fonts():
+	display = thumby.display
+	large = (display.font_bmap, display.font_width, display.font_height, display.font_space, display.font_glyphcnt)
+	display.setFont("./lib/font3x5.bin", 3, 5, 1)
+	small = (display.font_bmap, display.font_width, display.font_height, display.font_space, display.font_glyphcnt)
+	use_font(large)
+	return small, large
+
+smallFont, largeFont = load_fonts()
+
 from Shared import Cat, Position, build_dialogs, cat_frame_sprite, cat_head, Item, Dialog, Menu, AttackLog, Option, button_sprite, classAdvantages, enemy_frame_sprite, checkClearMem, generate_enemy, tile_sprite_cache
 checkClearMem("Shared Imported")
 render_loading_screen("Loading.")
@@ -643,13 +657,13 @@ while True:
 		if (gameState.state in ('map', 'enemy-turn', 'enemy-select', 'summon-select', 'summon-turn'))\
 		and not len(gameState.dialog) > 0 and not len(gameState.combat_log) > 0:
 			if currentFont == "5x7":
+				use_font(smallFont)
 				currentFont = "3x5"
-				thumby.display.setFont("./lib/font3x5.bin", 3, 5, 1)
 			if frame % 2 == 0:
 				render_map(gameState.level.map)
 		elif currentFont == "3x5":
+			use_font(largeFont)
 			currentFont = "5x7"
-			thumby.display.setFont("./lib/font5x7.bin", 5, 7, 1)
 
 		if gameState.level != None and not any(p.name == 'cat' for p in gameState.party):
 			gameState.state = 'gameOver'

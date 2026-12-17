@@ -229,7 +229,7 @@ class ActOneLevels:
 				Conversation(
 					dialogs=lambda: build_dialogs(
 						[
-							["Mew...|why join|them", mew.name],
+							["Mew...|why join|them", "cat"],
 							["meow :(", mew.name, lambda: (level.enemies.remove(mew), setattr(mew, 'enemy', False), add_party_member(mew))],
 							["Mew has|joined|your party", None]
 						],
@@ -427,10 +427,10 @@ class ActOneLevels:
 			map=get_map(5),
 			enemies=[
 				generate_enemy(4, Position(1, 6), name='mut', weapon='Sword', ai='omnipresence'),
-				generate_enemy(4, Position(5, 5), name='mut', weapon='Sword', ai='omnipresence'),
+				generate_enemy(5, Position(5, 5), name='mut', weapon='Sword', ai='omnipresence'),
 				generate_enemy(5, Position(5, 7), name='mut', weapon='Slngsht', ai='omnipresence'),
-				generate_enemy(5, Position(4, 6), name='mut', ai='path', path=[Position(8, 1)]),
-				generate_enemy(4, Position(4, 15), name='mut', ai='path', path=[Position(11, 15), Position(14, 2)]),
+				generate_enemy(6, Position(4, 6), name='mut', ai='path', path=[Position(8, 1)]),
+				generate_enemy(6, Position(4, 15), name='mut', ai='path', path=[Position(11, 15), Position(14, 2)]),
 				generate_enemy(5, Position(3, 15), name='mut', weapon='Bow', classType='sniper'),
 				wlbr
 			],
@@ -481,6 +481,13 @@ class ActOneLevels:
 				),
 				House(
 					position=Position(15, 11),
+					preVisitedDialogs=lambda: build_dialogs(
+						[
+							["I have a|gift for|you..|but you|have no|room", npc.name]
+						],
+						left=[npc],
+						right=[Position(15, 11)]
+					),
 					dialogs=lambda: build_dialogs(
 						[
 							["Take this|ring", npc.name, lambda: give_item(Position(15,11), itemDict['PowerRing'])],
@@ -489,9 +496,17 @@ class ActOneLevels:
 						left=[npc],
 						right=[Position(15, 11)]
 					),
+					visitCondition=lambda: get_cat_at_position(Position(1, 6)) is not None and can_give_item(Position(1, 6)),
 				),
 				House(
 					position=Position(1, 6),
+					preVisitedDialogs=lambda: build_dialogs(
+						[
+							["I have a|gift for|you..|but you|have no|room", npc.name]
+						],
+						left=[npc],
+						right=[Position(1, 6)]
+					),
 					dialogs=[Dialog(
 						lines=["Found","Armor"],
 						lambda_after=lambda: give_item(Position(1,6), itemDict['Armor']),

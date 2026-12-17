@@ -391,7 +391,7 @@ class Cat:
             if not self.enemy and addDialog:
                 addDialog([f"{self.name} level up", f"to {self.level}"], self)
             for stat in ['attack', 'defense', 'speed', 'max_hp', 'luck', 'range']:
-                RN = (RN + CF) % 97
+                RN = (RN + CF) % 101
                 added = 0
                 if RN <= getattr(self.growthRates, stat):
                     setattr(self.stats, stat, getattr(self.stats, stat) + 1)
@@ -885,7 +885,7 @@ def _build_mew_unit():
         stats=Stats(attack=4, max_hp=10, range=4, defense=3),
         items=[itemDict['Stick']],
         weaponExp=WeaponExp(repeater=10, sword=20),
-        growthRates=GrowthRates(attack=50, speed=65, range=15),
+        growthRates=GrowthRates(attack=50, speed=55, range=15),
         deathDialog=get_party_death_dialog('mew')
     ).add_exp(40, None)
 
@@ -897,7 +897,7 @@ def _build_bub_unit():
         enemy=False,
         classType='sniper',
         items=[itemDict['Repeater'], itemDict['Tuna']],
-        growthRates=GrowthRates(attack=60, defense=30, max_hp=55, speed=45, luck=40, range=15),
+        growthRates=GrowthRates(attack=50, defense=30, max_hp=55, speed=45, luck=40, range=15),
         weaponExp=WeaponExp(bow=10, longbow=50, repeater=35, sword=10),
         deathDialog=get_party_death_dialog('bub')
     ).add_exp(100, None)
@@ -911,7 +911,7 @@ def _build_bao_unit():
         aiType='stand',
         classType='wizard',
         items=[itemDict['EarthTm'], itemDict['Tuna']],
-        growthRates=GrowthRates(attack=45, defense=45, max_hp=65, speed=50, luck=50),
+        growthRates=GrowthRates(attack=45, defense=45, luck=50),
         weaponExp=WeaponExp(lightning=60, water=20, earth=35, sword=10, repeater=15),
         deathDialog=get_party_death_dialog('bao')
     ).add_exp(80, None)
