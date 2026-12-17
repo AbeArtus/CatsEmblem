@@ -187,6 +187,7 @@ class ActOneLevels:
 				generate_enemy(3, Position(5, 14), name='mut'),
 				generate_enemy(4, Position(9, 4), name='mut'),
 				generate_enemy(4, Position(14, 3), name='mut'),
+				generate_enemy(3, Position(9, 7), name='sum', weapon='BulTome', classType='wizard', ai="dash"),
 				mew,
 				bar
 			],
@@ -560,6 +561,7 @@ class ActOneLevels:
 				generate_enemy(4, Position(8, 7), name='mut', weapon='Sword'),
 				generate_enemy(4, Position(7, 13), name='mut', weapon='Sword'),
 				generate_enemy(6, Position(7, 3), name='mut', weapon='Sword'),
+				generate_enemy(6, Position(16, 2), name='sum', weapon='NecTome', classType='wizard', ai="dash"),
 				generate_enemy(5, Position(13, 13), name='mut', weapon='Sword', classType='warrior'),
 				generate_enemy(5, Position(11, 8), name='mut', weapon='LongBow', classType='sniper'),
 				generate_enemy(6, Position(15, 8), name='mut', weapon='Mace', classType='warrior'),
@@ -630,6 +632,7 @@ class ActOneLevels:
 				generate_enemy(5, Position(3, 4), name='mut', ai='path', path=[Position(0, 8), Position(2, 11)]),
 				generate_enemy(6, Position(4, 4), name='mut', ai='path', path=[Position(1, 8), Position(3, 11)], weapon='Repeater', classType='sniper'),
 				generate_enemy(5, Position(6, 11), name='mut', weapon='Slngsht', ai='omnipresence'),
+				generate_enemy(7, Position(6, 3), name='sum', weapon='NecTome', classType='wizard', ai="dash"),
 				generate_enemy(5, Position(2, 2), name='mut', weapon='LongBow', classType='sniper'),
 				generate_enemy(7, Position(10, 2), name='mut', weapon='Spear', classType='warrior'),
 				generate_enemy(7, Position(8, 2), name='mut', weapon='LghtngTm', classType='wizard'),
@@ -825,6 +828,7 @@ class ActOneLevels:
 				generate_enemy(7, Position(16, 8), name='mut', weapon='Bow', classType='sniper'),
 				generate_enemy(8, Position(18, 2), name='mut', weapon='LghtngTm', classType='wizard'),
 				generate_enemy(8, Position(14, 2), name='mut', weapon='LongBow', classType='sniper'),
+				generate_enemy(8, Position(13, 5), name='sum', weapon='BulTome', classType='wizard', ai="dash"),
 				generate_enemy(8, Position(16, 2), name='mut', weapon='LghtngTm', classType='warrior'),
 				zero
 			],

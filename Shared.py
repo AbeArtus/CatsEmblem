@@ -695,6 +695,8 @@ class Level:
         def is_walkable(x, y):
             if not (0 <= x < map_width and 0 <= y < map_height):
                 return False
+            if cat.summon == 'orb':
+                return True
             return self.map[y][x] in canWalkOn
 
         def get_occupying_unit(x, y):
@@ -790,7 +792,7 @@ def orb_sprite():
     if _orb_sprite is None:
         from MapData import light_orb
         from thumbyGrayscale import Sprite
-        _orb_sprite = Sprite(8, 8, light_orb(), 32, 16, key=1)
+        _orb_sprite = Sprite(8, 8, light_orb(), 32, 16, key=0)
     return _orb_sprite
 
 def button_sprite(x=0, y=0):
@@ -958,7 +960,7 @@ def _shared_weapon_exp():
         _enemy_weapon_exp = WeaponExp()
     return _enemy_weapon_exp
 
-def generate_enemy(level, position, ai='searchAndDestroy', name='pig', weapon="Stick", classType='pupil', path=None, deathDialog=None, summon=None, summoner=None):
+def generate_enemy(level, position, ai='searchAndDestroy', name='pig', weapon="Stick", classType='pupil', path=None, deathDialog=None, summon=None, summoner=None, stats=None):
     bigBoiPath = []
     if path is not None:
         for p in path:
@@ -972,16 +974,14 @@ def generate_enemy(level, position, ai='searchAndDestroy', name='pig', weapon="S
         classType=classType,
         weaponExp=_shared_weapon_exp(),
         aiPath=bigBoiPath,
-        deathDialog=deathDialog
+        deathDialog=deathDialog,
+        stats=stats
     )
     e.add_exp((level - 1) * 20, None)
     if summon:
-        e.enemy = False
+        e.enemy = summoner.enemy if summoner is not None else False
         e.summon = summon
         e.summoner = summoner
-        if summon == 'orb':
-            e.stats.max_hp = 1
-            e.hp = 1
         for item in e.items:
             item.durability = 999
     return e

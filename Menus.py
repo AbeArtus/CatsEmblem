@@ -302,11 +302,12 @@ def open_unit_menu(self, option_index=0):
 
     def fight_action():
         def weapon_in_range(weapon):
-            for enemy in self.level.enemies:
+            for enemy in self.hostile_units():
                 dx = abs(enemy.position.x - selectedCat.position.x)
                 dy = abs(enemy.position.y - selectedCat.position.y)
                 if (dx + dy) in weapon.get_range():
-                    self.check_fight_dialogs(selectedCat, enemy)
+                    if not enemy.summon:
+                        self.check_fight_dialogs(selectedCat, enemy)
                     return True
             return False
 
@@ -393,7 +394,7 @@ def open_unit_menu(self, option_index=0):
             return False
         if cat.exhausted:
             return False
-        for enemy in self.level.enemies:
+        for enemy in self.hostile_units():
             dx = abs(enemy.position.x - cat.position.x)
             dy = abs(enemy.position.y - cat.position.y)
             for catWeapon in [item for item in cat.items if item.type == 'weapon' and not item.is_tome() and item.can_use(cat.classType)]:

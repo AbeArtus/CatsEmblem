@@ -2,7 +2,7 @@ from sys import path as syspath
 syspath.insert(0, '/Games/CatsEmblem')
 
 print("GameState.py loaded")
-from Shared import clear_cache, clear_tile_cache, fetch_level, Cat, Dialog, Menu, Position, Stats, WeaponExp, classEnum, itemDict, get_cat, checkClearMem, get_party_death_dialog
+from Shared import clear_cache, clear_tile_cache, fetch_level, Cat, Dialog, Menu, Position, Stats, WeaponExp, classEnum, itemDict, get_cat, checkClearMem, get_party_death_dialog, generate_enemy
 import Menus
 from MapData import canWalkOn
 
@@ -254,7 +254,7 @@ class GameState:
         if not self.selectedCatId:
             return None
         enemies = self.level.enemies if self.level else []
-        for c in self.party + enemies:
+        for c in self.party + self.summons + enemies:
             if c.id == self.selectedCatId:
                 return c
         return None
@@ -284,14 +284,17 @@ class GameState:
         if selected_cat:
             selected_cat.set_exhausted(True)
         self.cancel_cat_select()
-        if self.player_turn and self.summons and self.state != 'summon-turn' and len(self.level.enemies) > 0:
+        if self.summons and (self.state == 'enemy-turn' or (
+            self.player_turn and self.state != 'summon-turn' and not self.level.enemies
+            and any(unit.enemy for unit in self.summons)
+        )):
             for unit in self.summons:
                 unit.set_exhausted(False)
                 unit.set_moved(False)
             self.exit_menu()
             self.state = 'summon-turn'
             return
-        if len(self.level.enemies) == 0:
+        if self.player_turn and not self.level.enemies:
             for cat in self.party:
                 cat.set_exhausted(False)
                 cat.set_moved(False)
@@ -400,8 +403,9 @@ class GameState:
         checkClearMem("Opening Stats")
         return self.open_stats(unit)
 
-    def summon_tile_valid(self, cat: Cat, position: Position):
-        tome = cat.items[0] if cat.items else None
+    def summon_tile_valid(self, cat: Cat, position: Position, tome=None):
+        if tome is None:
+            tome = cat.items[0] if cat.items else None
         if tome is None or not tome.is_tome():
             return False
         dist = abs(position.x - cat.position.x) + abs(position.y - cat.position.y)
@@ -409,17 +413,57 @@ class GameState:
             return False
         if not (0 <= position.y < len(self.level.map) and 0 <= position.x < len(self.level.map[0])):
             return False
-        return self.level.map[position.y][position.x] in canWalkOn and not self.is_occupied(position)
+        if self.is_occupied(position):
+            return False
+        if tome.name == 'BulTome':
+            return True
+        if self.level.map[position.y][position.x] not in canWalkOn:
+            return False
+        return not any(not blockade.cleared and position in blockade.positions
+                       for blockade in self.level.blockades)
 
-    def first_summon_tile(self, cat: Cat):
-        reach = max(cat.items[0].get_range())
+    def first_summon_tile(self, cat: Cat, tome=None):
+        if tome is None:
+            tome = cat.items[0]
+        reach = max(tome.get_range())
         for d in range(1, reach + 1):
             for dx in range(-d, d + 1):
                 for dy in (d - abs(dx), -(d - abs(dx))):
                     pos = Position(cat.position.x + dx, cat.position.y + dy)
-                    if self.summon_tile_valid(cat, pos):
+                    if self.summon_tile_valid(cat, pos, tome):
                         return pos
         return None
+
+    def summon_unit(self, summoner: Cat, tome, position: Position):
+        if tome.name == 'NecTome':
+            unit = generate_enemy(max(1, summoner.level - 5), position, name='skele', weapon='Sword',
+                                  summon='skeleton', summoner=summoner)
+        elif tome.name == 'BulTome':
+            unit = generate_enemy(
+                1,
+                position,
+                name='orb',
+                weapon='OrbBlast',
+                summon='orb',
+                summoner=summoner,
+                stats=Stats(
+                    attack=int(summoner.stats.attack / 2),
+                    max_hp=1,
+                    defense=0,
+                    speed=0,
+                    luck=3,
+                    range=4
+                ))
+        else:
+            raise ValueError("Unsupported summon tome: " + tome.name)
+        self.summons.append(unit)
+        if tome.use_weapon():
+            summoner.items.remove(tome)
+            self.add_dialog(Dialog(lines=[f"{summoner.name}'s", f"{tome.name}", "broke!"], instaText=True))
+        summoner.set_exhausted(True)
+
+    def hostile_units(self):
+        return self.level.enemies + [unit for unit in self.summons if unit.enemy]
 
     def is_occupied(self, position: Position):
         return any(cat.position == position for cat in self.party + self.summons + self.level.enemies)

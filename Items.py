@@ -88,7 +88,7 @@ def _build_item(item_name: str):
     if item_name == "BulTome":
         return Item(name="BulTome", item_type="weapon", attack=4, accuracy=85, range=3, crit=4, allowedClasses=['wizard'], weaponType='water', durability=10)
     if item_name == "OrbBlast":
-        return Item(name="OrbBlast", item_type="weapon", attack=10, accuracy=100, range=5, crit=0, allowedClasses=['pupil'], weaponType='water', durability=99)
+        return Item(name="OrbBlast", item_type="weapon", attack=1, accuracy=100, range=1, crit=0, allowedClasses=['pupil'], weaponType='water', durability=99)
     if item_name == "MultiShot":
         return Item(name="MultiShot", item_type="weapon", attack=2, accuracy=80, range=12, crit=3, allowedClasses=['sniper'], weaponType='repeater', durability=10)
     if item_name == "Launcher":

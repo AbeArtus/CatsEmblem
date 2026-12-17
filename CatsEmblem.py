@@ -309,7 +309,9 @@ def calculate_damage(attacker: Cat, defender: Cat):
 	attackerWeapon: Item = attacker.get_weapon()
 	defenderWeapon: Item = defender.get_weapon()
 
-	party = gameState.party + gameState.summons if not attacker.enemy else gameState.level.enemies
+	party = (gameState.level.enemies if attacker.enemy else gameState.party) + [
+		unit for unit in gameState.summons if unit.enemy == attacker.enemy
+	]
 	assist = 0
 	for member in party :
 		if abs(member.position.x - attacker.position.x) + abs(member.position.y - attacker.position.y) <= 1:
@@ -317,8 +319,6 @@ def calculate_damage(attacker: Cat, defender: Cat):
 
 	if attackerWeapon is None:
 		return 0
-	if attacker.summon == 'orb':
-		return 10
 
 	hasWeaponAdvantage = attackerWeapon and defenderWeapon and weaponAdvantages.get(attackerWeapon.type) == defenderWeapon.type or attackerWeapon is not None and defenderWeapon is None
 	hasClassAdvantage = classAdvantages.get(attacker.classType) == defender.classType
@@ -527,8 +527,30 @@ def animate_cats():
 			seen.append(spr)
 			c.advance_animation()
 
+def dash_tile(cat):
+	if cat.aiType != 'dash' or cat.moved:
+		return None
+	targets = ((gameState.party if cat.enemy else gameState.level.enemies) +
+		[unit for unit in gameState.summons if unit.enemy != cat.enemy])
+	if not any(abs(cat.position.x - target.position.x) + abs(cat.position.y - target.position.y) <= cat.stats.range for target in targets):
+		return None
+	domain = gameState.find_valid_positions(cat, cat.stats.range)
+	free = [pos for pos in domain if pos == (cat.position.x, cat.position.y)
+		or not gameState.is_occupied(Position(pos[0], pos[1]))]
+	best = max(free, key=lambda pos: min(
+		abs(pos[0] - target.position.x) + abs(pos[1] - target.position.y)
+		for target in targets
+	))
+	return Position(best[0], best[1])
+
 def get_attack_tile(cat: Cat):
 	global gameState
+
+	targets = ((gameState.party if cat.enemy else gameState.level.enemies) +
+		[unit for unit in gameState.summons if unit.enemy != cat.enemy])
+	destination = dash_tile(cat)
+	if destination is not None:
+		return destination, None
 
 	weapon = cat.get_weapon()
 	if weapon is None:
@@ -542,8 +564,6 @@ def get_attack_tile(cat: Cat):
 
 	potential_targets = []
 	isSummon = cat.summon is not None
-	targets = gameState.level.enemies if isSummon else gameState.party + gameState.summons
-
 	for p in targets:
 		for pos in domain:
 			if abs(pos[0] - p.position.x) + abs(pos[1] - p.position.y) in weapon_ranges:
@@ -604,6 +624,14 @@ def get_attack_tile(cat: Cat):
 
 	best_position, best_target, _ = max(potential_targets, key=lambda t: t[2])
 	return best_position, best_target
+
+def enemy_summon_option(cat):
+	for tome in cat.items:
+		if tome.type == 'weapon' and tome.is_tome() and tome.can_use(cat.classType):
+			position = gameState.first_summon_tile(cat, tome)
+			if position is not None:
+				return tome, position
+	return None, None
 
 # --- MAIN LOOP ---
 
@@ -754,7 +782,7 @@ while True:
 					if c.position == gameState.level.selectorPosition:
 						cat_here = c
 						break
-				for e in gameState.level.enemies:
+				for e in gameState.hostile_units():
 					if e.position == gameState.level.selectorPosition:
 						enemy_here = e
 						break
@@ -858,7 +886,7 @@ while True:
 
 			sel_cat_weapon = selected_cat.get_weapon()
 			if selected_cat:
-				for enemy in gameState.level.enemies:
+				for enemy in gameState.hostile_units():
 					dx = abs(enemy.position.x - selected_cat.position.x)
 					dy = abs(enemy.position.y - selected_cat.position.y)
 					if dx + dy in sel_cat_weapon.get_range() if sel_cat_weapon is not None else []:
@@ -915,15 +943,7 @@ while True:
 			if thumby.buttonA.justPressed():
 				thumby.audio.play(note_to_freq("F6"), 20)
 				pos = gameState.level.selectorPosition.copy()
-				if tome.name == 'NecTome':
-					unit = generate_enemy(max(1, summoner.level - 5), pos, name='skele', weapon='Sword', summon='skeleton', summoner=summoner)
-				else:
-					unit = generate_enemy(1, pos, ai='stand', name='orb', weapon='OrbBlast', summon='orb', summoner=summoner)
-				gameState.summons.append(unit)
-				if tome.use_weapon():
-					summoner.items.remove(tome)
-					gameState.add_dialog(Dialog(lines=[f"{summoner.name}'s", f"{tome.name}", "broke!"], instaText=True))
-				summoner.set_exhausted(True)
+				gameState.summon_unit(summoner, tome, pos)
 				gameState.update_selector_position(summoner.position.x, summoner.position.y)
 				gameState.cancel_cat_select()
 				gameState.set_state('map')
@@ -935,7 +955,20 @@ while True:
 		elif gameState.state == 'enemy-turn' or gameState.state == 'summon-turn':
 			units = gameState.summons if gameState.state == 'summon-turn' else gameState.level.enemies
 			if frame % 10 == 1 and gameState.level.camera == gameState.level.viewport:
-				if activeEnemy:
+				retreat = dash_tile(activeEnemy) if activeEnemy else None
+				tome, summon_position = enemy_summon_option(activeEnemy) if activeEnemy and retreat is None and gameState.state == 'enemy-turn' else (None, None)
+				if retreat is not None:
+					activeEnemy.set_position(retreat)
+					activeEnemy.set_moved(True)
+					activeEnemy.set_exhausted(True)
+					gameState.update_selector_position(retreat.x, retreat.y)
+					activeEnemy = None
+					readyForBattle = False
+				elif tome is not None:
+					gameState.summon_unit(activeEnemy, tome, summon_position)
+					gameState.update_selector_position(summon_position.x, summon_position.y)
+					activeEnemy = None
+				elif activeEnemy:
 					closest_tile, target = get_attack_tile(activeEnemy)
 					if target is None and closest_tile is None:
 						readyForBattle = False
@@ -958,7 +991,7 @@ while True:
 							activeEnemy.set_position(closest_tile)
 							activeEnemy.set_moved(True)
 							gameState.update_selector_position(closest_tile.x, closest_tile.y)
-							if not activeEnemy.summon:
+							if not activeEnemy.summon and not target.summon:
 								gameState.check_fight_dialogs(target, activeEnemy)
 							readyForBattle = True
 					elif closest_tile and not target:
@@ -980,6 +1013,13 @@ while True:
 				else:
 					for e in units:
 						if not e.exhausted:
+							if gameState.state == 'enemy-turn' or gameState.state == 'summon-turn':
+								tome, summon_position = enemy_summon_option(e)
+								if tome is not None:
+									activeEnemy = e
+									gameState.update_selector_position(e.position.x, e.position.y)
+									thumby.audio.play(note_to_freq("Bb5"), 20)
+									break
 							(attackPos, defendingUnit)  = get_attack_tile(e)
 							if attackPos != None:
 								activeEnemy = e
