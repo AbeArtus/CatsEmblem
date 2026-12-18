@@ -1,3 +1,4 @@
 .DS_Store
 /tile-map-editor/*
 *.mpy
+.vscode/settings.json
